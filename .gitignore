@@ -1,0 +1,12 @@
+.DS_Store
+.sisyphus/
+
+# Terraform
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/terraform.tfvars
+
+# Env files
+.env
+**/.env
