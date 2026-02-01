@@ -12,12 +12,12 @@ echo "Timestamp: $(date)"
 
 # 1. Update system packages
 echo "=== Updating system packages ==="
-apt-get update
-apt-get upgrade -y
+apt-get -o Dpkg::Lock::Timeout=300 update
+DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Lock::Timeout=300 upgrade -y
 
 # 2. Install required packages
 echo "=== Installing required packages ==="
-apt-get install -y \
+DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Lock::Timeout=300 install -y \
     curl \
     git \
     apt-transport-https \
@@ -94,7 +94,19 @@ chown openclaw:openclaw "$ENV_FILE"
 chmod 600 "$ENV_FILE"
 echo ".env file created"
 
-# 8. Create systemd service
+# 8. Build Docker image (only if not exists)
+echo "=== Building Docker image ==="
+cd /opt/openclaw
+set -a && . ./.env && set +a
+if ! docker image inspect "${OPENCLAW_IMAGE:-openclaw:local}" &>/dev/null; then
+    echo "Image not found, building..."
+    su - openclaw -c "cd /opt/openclaw && set -a && . ./.env && set +a && docker build -t '${OPENCLAW_IMAGE:-openclaw:local}' ."
+    echo "Image built successfully"
+else
+    echo "Image already exists, skipping build"
+fi
+
+# 9. Create systemd service
 echo "=== Creating systemd service ==="
 cat > /etc/systemd/system/openclaw.service << 'EOF'
 [Unit]
@@ -108,12 +120,9 @@ RemainAfterExit=yes
 WorkingDirectory=/opt/openclaw
 User=openclaw
 Group=openclaw
+EnvironmentFile=/opt/openclaw/.env
 
-# Pull latest code and build image locally
-ExecStartPre=/bin/bash -c 'cd /opt/openclaw && git pull'
-ExecStartPre=/bin/bash -c 'cd /opt/openclaw && set -a && . ./.env && set +a && docker build -t "${OPENCLAW_IMAGE:-openclaw:local}" .'
-
-# Start containers
+# Start containers (image already built during VM init)
 ExecStart=/usr/bin/docker compose up -d --remove-orphans
 
 # Stop containers cleanly
@@ -127,11 +136,11 @@ systemctl daemon-reload
 systemctl enable openclaw.service
 echo "Systemd service created and enabled"
 
-# 9. Start OpenClaw service
+# 10. Start OpenClaw service
 echo "=== Starting OpenClaw service ==="
 systemctl start openclaw.service
 
-# 10. Verify service status
+# 11. Verify service status
 echo "=== Verifying service status ==="
 sleep 5
 systemctl status openclaw.service --no-pager || true
