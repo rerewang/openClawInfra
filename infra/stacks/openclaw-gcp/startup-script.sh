@@ -94,7 +94,20 @@ chown openclaw:openclaw "$ENV_FILE"
 chmod 600 "$ENV_FILE"
 echo ".env file created"
 
-# 8. Build Docker image (only if not exists)
+# 8. Create swap space for Docker build
+echo "=== Creating swap space ==="
+if [ ! -f /swapfile ]; then
+    fallocate -l 4G /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile
+    swapon /swapfile
+    echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    echo "Swap space created"
+else
+    echo "Swap space already exists"
+fi
+
+# 9. Build Docker image (only if not exists)
 echo "=== Building Docker image ==="
 cd /opt/openclaw
 set -a && . ./.env && set +a
@@ -106,7 +119,7 @@ else
     echo "Image already exists, skipping build"
 fi
 
-# 9. Create systemd service
+# 10. Create systemd service
 echo "=== Creating systemd service ==="
 cat > /etc/systemd/system/openclaw.service << 'EOF'
 [Unit]
@@ -136,11 +149,11 @@ systemctl daemon-reload
 systemctl enable openclaw.service
 echo "Systemd service created and enabled"
 
-# 10. Start OpenClaw service
+# 11. Start OpenClaw service
 echo "=== Starting OpenClaw service ==="
 systemctl start openclaw.service
 
-# 11. Verify service status
+# 12. Verify service status
 echo "=== Verifying service status ==="
 sleep 5
 systemctl status openclaw.service --no-pager || true
