@@ -1,0 +1,27 @@
+# OpenClaw GCP Infrastructure Configuration
+# Copy this file to terraform.tfvars and fill in your values
+
+# GCP Project Configuration
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+zone       = "us-central1-a"
+
+# VM Configuration
+machine_type = "e2-small"
+disk_size_gb = 20
+vm_name      = "openclaw-vm"
+
+# OpenClaw Configuration
+openclaw_gateway_token = "your-openclaw-gateway-token-here"
+openclaw_image         = "openclaw:local"
+openclaw_gateway_port  = 18789
+openclaw_bridge_port   = 18790
+
+# ===========================================
+# AI Model Configuration (Qwen OAuth - FREE)
+# ===========================================
+# After VM is running, SSH in and run:
+#   openclaw onboard
+# Select "Qwen (OAuth)" for free 2000 requests/day
+#
+# No API keys needed in Terraform!
