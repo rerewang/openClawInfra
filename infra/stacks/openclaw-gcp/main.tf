@@ -7,6 +7,7 @@ locals {
     app     = "openclaw"
     managed = "terraform"
   }
+  openclaw_image_default = "${var.region}-docker.pkg.dev/${var.project_id}/openclaw/gateway:latest"
 }
 
 # Service Account for OpenClaw VM
@@ -21,6 +22,38 @@ resource "google_project_iam_member" "openclaw_secret_accessor" {
   project = var.project_id
   role    = "roles/secretmanager.secretAccessor"
   member  = "serviceAccount:${google_service_account.openclaw.email}"
+}
+
+# Artifact Registry repository for OpenClaw images
+resource "google_artifact_registry_repository" "openclaw" {
+  project       = var.project_id
+  location      = var.region
+  repository_id = "openclaw"
+  format        = "DOCKER"
+  description   = "OpenClaw Docker images"
+  labels        = local.common_labels
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# IAM binding for VM to pull images from Artifact Registry
+resource "google_artifact_registry_repository_iam_member" "openclaw_reader" {
+  project    = var.project_id
+  location   = google_artifact_registry_repository.openclaw.location
+  repository = google_artifact_registry_repository.openclaw.repository_id
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:${google_service_account.openclaw.email}"
+}
+
+# IAM binding for VM to push images to Artifact Registry (one-time bootstrap)
+resource "google_artifact_registry_repository_iam_member" "openclaw_writer" {
+  project    = var.project_id
+  location   = google_artifact_registry_repository.openclaw.location
+  repository = google_artifact_registry_repository.openclaw.repository_id
+  role       = "roles/artifactregistry.writer"
+  member     = "serviceAccount:${google_service_account.openclaw.email}"
 }
 
 # Compute Engine Instance
@@ -50,7 +83,12 @@ resource "google_compute_instance" "openclaw" {
     openclaw_gateway_token = var.openclaw_gateway_token
     openclaw_gateway_port  = var.openclaw_gateway_port
     openclaw_bridge_port   = var.openclaw_bridge_port
-    openclaw_image         = var.openclaw_image
+    openclaw_image         = coalesce(var.openclaw_image, local.openclaw_image_default)
+    r2_access_key_id       = var.r2_access_key_id
+    r2_secret_access_key   = var.r2_secret_access_key
+    r2_endpoint_url        = var.r2_endpoint_url
+    r2_bucket_name         = var.r2_bucket_name
+    discord_user_id        = var.discord_user_id
   }
 
   metadata_startup_script = file("${path.module}/startup-script.sh")

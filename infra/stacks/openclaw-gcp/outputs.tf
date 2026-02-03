@@ -35,6 +35,21 @@ output "startup_script_log" {
   value       = "/var/log/startup-script.log"
 }
 
+output "artifact_registry_repository" {
+  description = "Artifact Registry repository for OpenClaw images"
+  value       = "${var.region}-docker.pkg.dev/${var.project_id}/openclaw"
+}
+
+output "artifact_registry_image" {
+  description = "Artifact Registry image reference for OpenClaw"
+  value       = "${var.region}-docker.pkg.dev/${var.project_id}/openclaw/gateway:latest"
+}
+
+output "docker_push_command" {
+  description = "Command to tag and push the OpenClaw image to Artifact Registry"
+  value       = "gcloud auth configure-docker ${var.region}-docker.pkg.dev --quiet && docker tag openclaw:local ${var.region}-docker.pkg.dev/${var.project_id}/openclaw/gateway:latest && docker push ${var.region}-docker.pkg.dev/${var.project_id}/openclaw/gateway:latest"
+}
+
 output "next_steps" {
   description = "Next steps after deployment"
   value       = <<-EOT

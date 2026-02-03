@@ -18,6 +18,20 @@ openclaw_gateway_port  = 18789
 openclaw_bridge_port   = 18790
 
 # ===========================================
+# R2 Backup Configuration (for persistence)
+# ===========================================
+# R2 credentials for backing up ~/.openclaw/ to Cloudflare R2
+# This enables VM rebuild recovery with Qwen OAuth tokens intact
+r2_access_key_id     = "your-r2-access-key-id"
+r2_secret_access_key = "your-r2-secret-access-key"
+r2_endpoint_url      = "https://your-account-id.r2.cloudflarestorage.com"
+r2_bucket_name       = "your-backup-bucket-name"
+
+# Discord User ID for DM allowlist
+# Find your ID: https://support.discord.com/hc/en-us/articles/206346498
+discord_user_id = "1405842636480184331"
+
+# ===========================================
 # AI Model Configuration (Qwen OAuth - FREE)
 # ===========================================
 # After VM is running, SSH in and run:

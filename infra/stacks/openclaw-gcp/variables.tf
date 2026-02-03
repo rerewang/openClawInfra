@@ -34,9 +34,9 @@ variable "openclaw_gateway_token" {
 }
 
 variable "openclaw_image" {
-  description = "OpenClaw Docker Image"
+  description = "OpenClaw Docker Image (defaults to Artifact Registry)"
   type        = string
-  default     = "openclaw:local"
+  default     = null
 }
 
 variable "openclaw_gateway_port" {
@@ -55,4 +55,31 @@ variable "vm_name" {
   description = "VM Instance Name"
   type        = string
   default     = "openclaw-vm"
+}
+
+variable "r2_access_key_id" {
+  description = "Cloudflare R2 Access Key ID"
+  type        = string
+  sensitive   = true
+}
+
+variable "r2_secret_access_key" {
+  description = "Cloudflare R2 Secret Access Key"
+  type        = string
+  sensitive   = true
+}
+
+variable "r2_endpoint_url" {
+  description = "Cloudflare R2 Endpoint URL"
+  type        = string
+}
+
+variable "r2_bucket_name" {
+  description = "Cloudflare R2 Bucket Name"
+  type        = string
+}
+
+variable "discord_user_id" {
+  description = "Discord User ID for DM allowlist"
+  type        = string
 }

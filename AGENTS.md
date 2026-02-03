@@ -20,6 +20,13 @@
 - Do not add new dependencies without justification
 - Prefer IaC-first changes: encode infrastructure behavior in Terraform/startup scripts and avoid manual VM tweaks
 
+## Container Image Policy
+- Image contents: built from the OpenClaw repo in /opt/openclaw using the Dockerfile; includes app code and build artifacts
+- Rebuild & push image when: you change app code, Dockerfile, or runtime build outputs under /opt/openclaw
+- No rebuild needed when: you only change runtime config under /home/openclaw/.openclaw (backup these files instead)
+- Persist/backup: use the existing R2 backup for /home/openclaw/.openclaw (credentials, OAuth, config)
+- Tagging: keep latest only; re-push latest after rebuild so new VMs pull the updated image
+
 ## Do / Don't
 | Do | Don't |
 |----|-------|
